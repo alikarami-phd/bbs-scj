@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open BBS &amp; SCJ Supervisory Diagnostic Toolkit (v1.1.0) — Karami et al.</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="range"] { accent-color: #1e3a8a; }
+    .tab-btn { transition: all 0.18s ease; }
+    .tab-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+    }
+    .preset-btn { transition: all 0.15s ease; }
+    .preset-btn.active {
+      border-color: #1e3a8a;
+      background-color: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+    .toast-enter { opacity: 1; transform: translateY(0); }
+    .toast-hidden { opacity: 0; transform: translateY(12px); pointer-events: none; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Institutional Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/30">
+              Open Science Release v1.1.0
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+              CC-BY 4.0 License
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-700 text-slate-200">
+              Pillar 2 / EBA SREP &amp; Central-Bank Companion
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            Behavioral Balance Sheet (BBS) &amp; Strategic Continuation Justifiability (SCJ)
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Open Supervisory Diagnostic Toolkit &bull; Ali Karami, Ph.D., Soroush Heydarpour &amp; Fatemeh Mosaddegh
+            <span class="hidden sm:inline">&bull; ORCID: 0009-0009-7251-4194 &bull; WoS: RRJ-2967-2026</span>
+          </p>
+        </div>
+
+        <div id="global-status-card" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 shrink-0">
+          <div id="global-status-dot" class="w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0"></div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Live Governance Signal</div>
+            <div id="global-status-text" class="text-sm font-bold text-rose-300">EEH Breached — Reopen Decision</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Benchmark Case Presets -->
+      <div class="mt-4 pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center gap-2.5 no-print">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0">Load Calibration Case:</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-preset="alco" class="preset-btn active px-3 py-1.5 rounded-lg text-xs border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700">
+            Box 1.1 ALCO Review
+          </button>
+          <button type="button" data-preset="svb" class="preset-btn px-3 py-1.5 rounded-lg text-xs border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700">
+            SVB-Type Duration Shock
+          </button>
+          <button type="button" data-preset="rba" class="preset-btn px-3 py-1.5 rounded-lg text-xs border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700">
+            RBA 2020–21 YCC (Central Bank)
+          </button>
+          <button type="button" data-preset="healthy" class="preset-btn px-3 py-1.5 rounded-lg text-xs border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700">
+            Healthy SREP Peer
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-20 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-1.5 py-2.5 overflow-x-auto">
+        <button type="button" data-tab="bbs" class="tab-btn active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap">
+          1. BBS 4-Proxy &amp; Raw Calculator
+        </button>
+        <button type="button" data-tab="scj" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap">
+          2. SCJ &amp; Discontinuation Triggers
+        </button>
+        <button type="button" data-tab="evidence" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap">
+          3. Three-Tier Evidence Audit
+        </button>
+        <button type="button" data-tab="dossier" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap">
+          4. Dossier, Methodology &amp; Citation
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Institution Context Bar -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label for="inst-name" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Institution / Policy Program</label>
+          <input id="inst-name" type="text" value="Illustrative Regional Bank — ALCO Review (Box 1.1)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700" />
+        </div>
+        <div>
+          <label for="inst-type" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Institutional Tier</label>
+          <select id="inst-type" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-700">
+            <option value="Commercial Bank">Commercial Bank</option>
+            <option value="Systemically Important Bank (G-SIB / D-SIB)">Systemically Important Bank (G-SIB / D-SIB)</option>
+            <option value="Central Bank / Monetary Authority">Central Bank / Monetary Authority</option>
+          </select>
+        </div>
+        <div>
+          <label id="cet1-label" for="inst-cet1" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Statutory CET1 Ratio (%)</label>
+          <input id="inst-cet1" type="number" step="0.05" min="0" max="40" value="12.8" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          <div id="cb-anchor-note" class="hidden text-xs font-semibold text-blue-900 py-2 px-3 rounded-lg bg-blue-50 border border-blue-200">
+            N/A — Central Bank (Policy Credibility &amp; Balance-Sheet Anchor)
+          </div>
+        </div>
+        <div>
+          <label for="inst-period" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Assessment Period</label>
+          <input id="inst-period" type="text" value="Q4 2026" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: BBS 4-PROXY DIAGNOSTIC -->
+    <section id="panel-bbs" class="space-y-6">
+      <!-- KPI Summary Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">BBS Composite (Equal / Override-Wtd)</div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span id="kpi-bbs-score" class="text-3xl font-extrabold text-slate-900">75</span>
+            <span id="kpi-bbs-wtd" class="text-xs font-semibold text-slate-500">(Wtd: 75)</span>
+          </div>
+          <div id="kpi-bbs-zone" class="mt-2 inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Red Zone</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Red-Zone Proxies (&ge; 70)</div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span id="kpi-red-count" class="text-3xl font-extrabold text-rose-700">3</span>
+            <span class="text-xs text-slate-500">of 4 proxies</span>
+          </div>
+          <div class="mt-2 text-xs text-slate-600">EEH Threshold: <strong>&ge; 2 Red Proxies</strong></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Statutory / Policy Blind Spot</div>
+          <div id="kpi-illusion-val" class="mt-1 text-lg font-extrabold text-amber-700">HIGH BLIND SPOT</div>
+          <div id="kpi-illusion-sub" class="mt-1.5 text-xs text-slate-600">CET1 12.8% appears green while BBS is breached</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Empirical Lead-Time Benchmark</div>
+          <div class="mt-1 flex items-baseline gap-1.5">
+            <span class="text-3xl font-extrabold text-blue-900">1.29</span>
+            <span class="text-xs font-semibold text-slate-600">yrs (SD 0.37)</span>
+          </div>
+          <div class="mt-1.5 text-xs text-slate-600">94% of 50 FDIC failures; 0% false positives</div>
+        </div>
+      </div>
+
+      <!-- Deterministic Observable-Input Calculator (Peer-Review Upgrade v1.1) -->
+      <div class="bg-white rounded-2xl border border-blue-200 p-4 sm:p-5 shadow-sm no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-900">v1.1 Auditable Rubric</span>
+              <h2 class="text-sm font-bold text-slate-900">Deterministic Raw-Input &rarr; BBS Proxy Calculator</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Eliminate subjective scoring: enter observable quarterly governance facts to deterministically compute LOI, CRD, V<sub>WR</sub>/RPI, and &tau;<sub>IS</sub>.</p>
+          </div>
+          <button type="button" id="btn-toggle-rubric" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-900 text-white hover:bg-blue-800 shrink-0">
+            Open Observable Calculator
+          </button>
+        </div>
+
+        <div id="rubric-panel" class="hidden mt-4 pt-4 border-t border-slate-200 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="text-xs font-bold text-slate-800">LOI Observable Inputs</div>
+              <label class="block text-[11px] text-slate-600">Documented limit overrides / quarter
+                <input id="raw-overrides" type="number" min="0" max="20" value="4" class="mt-1 w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white" />
+              </label>
+              <label class="block text-[11px] text-slate-600">Unlogged / informal ALM exceptions
+                <input id="raw-unlogged" type="number" min="0" max="10" value="3" class="mt-1 w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white" />
+              </label>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="text-xs font-bold text-slate-800">CRD Observable Inputs</div>
+              <label class="block text-[11px] text-slate-600">Open High-Risk Audit Findings
+                <input id="raw-audit-open" type="number" min="0" max="30" value="6" class="mt-1 w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white" />
+              </label>
+              <label class="block text-[11px] text-slate-600">IFRS 9 / Disclosure Optimism Gap (0–5)
+                <input id="raw-ifrs-gap" type="number" min="0" max="5" value="3" class="mt-1 w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white" />
+              </label>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="text-xs font-bold text-slate-800">V<sub>WR</sub>/RPI Observable Inputs</div>
+              <label class="block text-[11px] text-slate-600">CRO / Audit Head Vacancy (months)
+                <input id="raw-cro-vac" type="number" min="0" max="24" value="5" class="mt-1 w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white" />
+              </label>
+              <label class="block text-[11px] text-slate-600">Unresolved Compliance / Tip Alerts
+                <input id="raw-tips" type="number" min="0" max="15" value="3" class="mt-1 w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white" />
+              </label>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="text-xs font-bold text-slate-800">&tau;<sub>IS</sub> Observable Inputs</div>
+              <label class="block text-[11px] text-slate-600">Remediation Latency (days to board)
+                <input id="raw-lag-days" type="number" min="0" max="365" value="135" class="mt-1 w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white" />
+              </label>
+              <label class="block text-[11px] text-slate-600">Repeated Deferrals of Action Plan
+                <input id="raw-deferrals" type="number" min="0" max="10" value="2" class="mt-1 w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white" />
+              </label>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] text-slate-500">Formula: deterministic capped linear rubric (0–100) matching <code>bbs_scj_engine.py:compute_proxies_from_raw()</code>.</p>
+            <button type="button" id="btn-apply-rubric" class="px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-600">
+              Compute &amp; Apply Scores to Sliders
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sliders + Radar Chart Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Four-Proxy Behavioral Balance Sheet Scoring</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Green: 0–39 &bull; Amber: 40–69 &bull; Red: 70–100 (Epistemic Event Horizon at &ge;2 Red)</p>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="slider-loi" class="text-sm font-semibold text-slate-800">1. Leadership Override Index (LOI)</label>
+              <div class="flex items-center gap-2">
+                <span id="val-loi" class="text-sm font-bold text-slate-900 w-8 text-right">78</span>
+                <span id="badge-loi" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800">Red</span>
+              </div>
+            </div>
+            <input id="slider-loi" type="range" min="0" max="100" value="78" class="w-full cursor-pointer" />
+            <p class="text-xs text-slate-500">Executive bypass of internal risk limits, credit-committee objections, or ALM guardrails (ACFE 2024: 7.65&times; median loss multiplier under override).</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="slider-crd" class="text-sm font-semibold text-slate-800">2. Control–Reality Divergence (CRD)</label>
+              <div class="flex items-center gap-2">
+                <span id="val-crd" class="text-sm font-bold text-slate-900 w-8 text-right">64</span>
+                <span id="badge-crd" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Amber</span>
+              </div>
+            </div>
+            <input id="slider-crd" type="range" min="0" max="100" value="64" class="w-full cursor-pointer" />
+            <p class="text-xs text-slate-500">Widening gap between optimistic external disclosures / IFRS 9 ECL discretion and internal audit or supervisory risk findings.</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="slider-vwr" class="text-sm font-semibold text-slate-800">3. Whistleblower &amp; Risk-Reporting Pressure (V<sub>WR</sub>/RPI)</label>
+              <div class="flex items-center gap-2">
+                <span id="val-vwr" class="text-sm font-bold text-slate-900 w-8 text-right">82</span>
+                <span id="badge-vwr" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800">Red</span>
+              </div>
+            </div>
+            <input id="slider-vwr" type="range" min="0" max="100" value="82" class="w-full cursor-pointer" />
+            <p class="text-xs text-slate-500">Suppression of internal escalation, unusual CRO or internal-audit leadership turnover, and unresolved compliance warnings.</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="slider-tau" class="text-sm font-semibold text-slate-800">4. Institutional Silence Latency (&tau;<sub>IS</sub>)</label>
+              <div class="flex items-center gap-2">
+                <span id="val-tau" class="text-sm font-bold text-slate-900 w-8 text-right">74</span>
+                <span id="badge-tau" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800">Red</span>
+              </div>
+            </div>
+            <input id="slider-tau" type="range" min="0" max="100" value="74" class="w-full cursor-pointer" />
+            <p class="text-xs text-slate-500">Elapsed delay between internal identification of a material exposure and formal board-level remediation.</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex-1">
+            <h3 class="text-sm font-bold text-slate-900 mb-1">BBS Governance Profile vs. Red-Zone Threshold</h3>
+            <p class="text-xs text-slate-500 mb-3">Outer dashed ring = Red Zone (70) &bull; Inner emerald ring = Healthy SREP Peer (25)</p>
+            <div class="relative h-72">
+              <canvas id="bbsRadarChart"></canvas>
+            </div>
+          </div>
+
+          <div id="eeh-alert-box" class="rounded-2xl border p-4 bg-rose-50 border-rose-200">
+            <div class="flex items-start gap-3">
+              <div id="eeh-icon" class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center font-bold text-sm shrink-0">!</div>
+              <div>
+                <h4 id="eeh-title" class="text-sm font-bold text-rose-900">Epistemic Event Horizon (EEH) Breached</h4>
+                <p id="eeh-desc" class="text-xs text-rose-800 mt-1 leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SCJ & DISCONTINUATION TRIGGERS -->
+    <section id="panel-scj" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-900">Strategic Continuation Justifiability (SCJ) &amp; Proposition P2 Test</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Higher SCJ scores (70–100) confirm sound continuation; scores below 50 signal strategic decay requiring decision reopening.</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="slider-scj-found" class="text-sm font-semibold text-slate-800">1. Foundational Validity</label>
+              <span id="val-scj-found" class="text-sm font-bold text-slate-900">38</span>
+            </div>
+            <input id="slider-scj-found" type="range" min="0" max="100" value="38" class="w-full cursor-pointer" />
+            <p class="text-xs text-slate-500">Are the founding macroeconomic, funding, or regulatory assumptions of the strategy/policy still intact?</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="slider-scj-fit" class="text-sm font-semibold text-slate-800">2. Current Regime Fit</label>
+              <span id="val-scj-fit" class="text-sm font-bold text-slate-900">44</span>
+            </div>
+            <input id="slider-scj-fit" type="range" min="0" max="100" value="44" class="w-full cursor-pointer" />
+            <p class="text-xs text-slate-500">Does the current interest-rate, liquidity, and competitive environment match the strategy's design?</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="slider-scj-cons" class="text-sm font-semibold text-slate-800">3. Acceptability of Continuation Consequences</label>
+              <span id="val-scj-cons" class="text-sm font-bold text-slate-900">44</span>
+            </div>
+            <input id="slider-scj-cons" type="range" min="0" max="100" value="44" class="w-full cursor-pointer" />
+            <p class="text-xs text-slate-500">Are the downside balance-sheet, solvency, and institutional credibility costs of staying the course still acceptable?</p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="slider-headline" class="text-sm font-semibold text-blue-900">Historical Headline Performance (Proposition P2 Test)</label>
+              <span id="val-headline" class="text-sm font-bold text-blue-900">84</span>
+            </div>
+            <input id="slider-headline" type="range" min="0" max="100" value="84" class="w-full cursor-pointer" />
+            <p class="text-xs text-slate-500">Strong past profitability, rapid deposit growth, or initial policy stabilization that can mask structural decay.</p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100">
+            <label class="block text-sm font-semibold text-slate-800 mb-2">Pre-Committed Discontinuation Trigger (Anti-SCJ Clause)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" data-clause="bound" class="clause-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Active &amp; Board-Bound</button>
+              <button type="button" data-clause="informal" class="clause-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Informal / Discretionary</button>
+              <button type="button" data-clause="missing" class="clause-btn px-3 py-2 rounded-lg text-xs font-semibold border border-rose-300 bg-rose-50 text-rose-800">Missing / No Exit Rule</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">SCJ Dimensions vs. Headline Performance</h3>
+                <p class="text-xs text-slate-500">Visualizing the Proposition P2 Performance-Masking Gap</p>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] uppercase text-slate-500 font-semibold">SCJ Score</div>
+                <div id="scj-composite-val" class="text-2xl font-extrabold text-rose-700">42</div>
+              </div>
+            </div>
+            <div class="relative h-72">
+              <canvas id="scjBarChart"></canvas>
+            </div>
+          </div>
+
+          <div id="scj-mandate-box" class="rounded-2xl border p-4 bg-amber-50 border-amber-200 space-y-2">
+            <h4 id="scj-mandate-title" class="text-sm font-bold text-amber-900"></h4>
+            <p id="scj-mandate-desc" class="text-xs text-amber-900 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: THREE-TIER EVIDENCE DISCIPLINE AUDIT -->
+    <section id="panel-evidence" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Three-Tier Evidence Discipline Audit (Anti-Epistemic Blurring)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Separate board-pack claims strictly into Documented Evidence (Tier 1), Probable Inference (Tier 2), and Unknown Domain (Tier 3).</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-semibold">
+            <span id="count-t1" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Tier 1: 1</span>
+            <span id="count-t2" class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">Tier 2: 1</span>
+            <span id="count-t3" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Tier 3: 1</span>
+          </div>
+        </div>
+
+        <form id="evidence-form" class="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-3 no-print">
+          <div class="sm:col-span-3">
+            <select id="evidence-tier" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-700">
+              <option value="1">Tier 1 — Documented Evidence</option>
+              <option value="2">Tier 2 — Probable Inference</option>
+              <option value="3">Tier 3 — Unknown / Unverified</option>
+            </select>
+          </div>
+          <div class="sm:col-span-7">
+            <input id="evidence-input" type="text" placeholder="Add a board-pack claim, metric, stress-test output, or structural blind spot..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="w-full px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">+ Add Claim</button>
+          </div>
+        </form>
+
+        <div class="mt-4 flex flex-wrap gap-2 no-print">
+          <button type="button" data-ev-filter="all" class="ev-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white">All Tiers</button>
+          <button type="button" data-ev-filter="1" class="ev-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Tier 1: Documented</button>
+          <button type="button" data-ev-filter="2" class="ev-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Tier 2: Probable</button>
+          <button type="button" data-ev-filter="3" class="ev-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Tier 3: Unknown</button>
+        </div>
+
+        <div id="evidence-list" class="mt-4 space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SUPERVISORY DOSSIER, METHODOLOGY & CITATION -->
+    <section id="panel-dossier" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Auto-Generated Supervisory Diagnostic Dossier</h2>
+              <p class="text-xs text-slate-500">Includes 0–30 / 30–90 Day EBA SREP &amp; Board Remediation Protocol.</p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <button type="button" id="btn-export-json" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-900 text-white hover:bg-blue-800">Export JSON</button>
+              <button type="button" id="btn-print" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Print / PDF</button>
+            </div>
+          </div>
+
+          <div id="dossier-summary" class="space-y-3 text-sm text-slate-700"></div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">How to Cite This Open Toolkit (Zenodo / CC-BY 4.0)</h3>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed font-mono" id="apa-citation-text">
+              Karami, A., Heydarpour, S., &amp; Mosaddegh, F. (2026). Open Behavioral Balance Sheet (BBS) and Strategic Continuation Justifiability (SCJ) Supervisory Diagnostic Toolkit (Version 1.1.0) [Software &amp; Methodology]. Zenodo. Companion to Integrated Risk Governance in Banking and Central Banking. ORCID: https://orcid.org/0009-0009-7251-4194
+            </div>
+            <div class="flex flex-wrap gap-2 no-print">
+              <button type="button" id="btn-copy-apa" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Copy APA Citation</button>
+              <button type="button" id="btn-copy-bibtex" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Copy BibTeX</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 space-y-2.5">
+            <h3 class="text-sm font-bold text-white">Empirical Anchors &amp; Boundary Conditions</h3>
+            <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
+              <li><strong>Empirical FDIC Sample (Karami, 2026a):</strong> 50 failed banks (2001–2023) vs. 50 survivors; 100% above statutory capital at EEH; 94% breached &ge;2 BBS proxies avg 1.29 yrs (SD 0.37) pre-enforcement (2SLS &beta;&#770; = 0.847, p &lt; 0.001; J = 1.84, p = 0.399; 0% false positives).</li>
+              <li><strong>ACFE 2024 Override Benchmark:</strong> 1,921 cases across 138 countries; 7.65&times; median loss multiplier under executive override ($459,000 vs. $60,000).</li>
+              <li><strong>Calibration Boundary:</strong> Pre-loaded case presets are analytical calibration illustrations derived from public post-mortems and Box 1.1, not official supervisory ratings of any named entity.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>Open Supervisory Diagnostic Toolkit v1.1.0 &bull; Licensed under Creative Commons Attribution 4.0 (CC-BY 4.0)</div>
+      <div>Open-science governance instrument for research &amp; Pillar 2 supervision; not binding legal or regulatory advice.</div>
+    </div>
+  </footer>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg transition-all duration-200 toast-hidden">
+    Updated
+  </div>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        alco: {
+          instName: "Illustrative Regional Bank — ALCO Review (Box 1.1)",
+          instType: "Commercial Bank",
+          cet1: 12.8,
+          period: "Q4 2026",
+          loi: 78, crd: 64, vwr: 82, tau: 74,
+          scjFound: 38, scjFit: 44, scjCons: 44, headline: 84, clause: "missing",
+          evidence: [
+            { id: 1, tier: 1, text: "Statutory CET1 ratio stands at 12.8% (above 10.5% minimum); uninsured deposits represent 78% of funding; unrealized HTM losses equal 42% of Tier 1 equity; CRO position vacant for 5 months." },
+            { id: 2, tier: 2, text: "Under a +200 bps parallel yield-curve shock and 25% two-day deposit outflow, forced HTM liquidation pushes EVE below statutory thresholds within 72 hours." },
+            { id: 3, tier: 3, text: "Exact velocity of social-media-amplified digital deposit flight among concentrated depositors cannot be calibrated reliably from pre-2020 run history." }
+          ]
+        },
+        svb: {
+          instName: "SVB-Type Concentrated Duration & Override Benchmark (2022–2023)",
+          instType: "Commercial Bank",
+          cet1: 12.05,
+          period: "Q4 2022",
+          loi: 88, crd: 82, vwr: 85, tau: 79,
+          scjFound: 26, scjFit: 30, scjCons: 34, headline: 86, clause: "missing",
+          evidence: [
+            { id: 1, tier: 1, text: "Holding-company statutory CET1 stood at 12.05% (15.26% at bank subsidiary) at year-end 2022 while long-duration HTM securities carried severe unrealized mark-to-market losses." },
+            { id: 2, tier: 2, text: "Rapid monetary tightening + concentrated uninsured venture deposits amplified intraday liquidity stress far beyond standard 30-day LCR assumptions." },
+            { id: 3, tier: 3, text: "Networked digital bank-run speed across venture-backed corporate treasurers exceeded historical retail-run decay curves." }
+          ]
+        },
+        rba: {
+          instName: "Reserve Bank of Australia — Yield Curve Control Archival Case (2020–2021)",
+          instType: "Central Bank / Monetary Authority",
+          cet1: null,
+          period: "Oct 2021",
+          loi: 48, crd: 72, vwr: 55, tau: 76,
+          scjFound: 30, scjFit: 32, scjCons: 40, headline: 80, clause: "informal",
+          evidence: [
+            { id: 1, tier: 1, text: "Three-year Australian government bond yield target set at 0.25% (March 2020), lowered to 0.10%, and abandoned abruptly in late October 2021 (RBA 2022 Review)." },
+            { id: 2, tier: 2, text: "Rising post-pandemic inflation expectations increased bond-purchase costs required to defend the fixed yield peg." },
+            { id: 3, tier: 3, text: "Reputational and credibility spillover of exiting an explicit calendar-based forward guidance commitment under market pressure." }
+          ]
+        },
+        healthy: {
+          instName: "Healthy SREP Peer Bank — Green-Zone Governance Baseline",
+          instType: "Systemically Important Bank (G-SIB / D-SIB)",
+          cet1: 14.2,
+          period: "Q4 2026",
+          loi: 18, crd: 22, vwr: 15, tau: 20,
+          scjFound: 86, scjFit: 82, scjCons: 84, headline: 78, clause: "bound",
+          evidence: [
+            { id: 1, tier: 1, text: "CET1 at 14.2%, LCR 138%, zero undocumented executive overrides, independent CRO with direct Board Risk Committee reporting line." },
+            { id: 2, tier: 2, text: "Quarterly IRRBB + IFRS 9 macroeconomic sensitivity tests remain within board-approved risk appetite limits under +250 bps shock." },
+            { id: 3, tier: 3, text: "Emerging third-party cloud/AI vendor concentration monitored via annual multi-agency cyber & liquidity war-game rehearsals." }
+          ]
+        }
+      };
+
+      let state = JSON.parse(JSON.stringify(PRESETS.alco));
+      state.activeTab = "bbs";
+      state.evFilter = "all";
+      state.nextEvId = 10;
+
+      let bbsChart = null;
+      let scjChart = null;
+      let toastTimer = null;
+
+      function getZone(score) {
+        if (score >= 70) return { label: "Red", bg: "bg-rose-100", text: "text-rose-800" };
+        if (score >= 40) return { label: "Amber", bg: "bg-amber-100", text: "text-amber-800" };
+        return { label: "Green", bg: "bg-emerald-100", text: "text-emerald-800" };
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("toast-hidden");
+        el.classList.add("toast-enter");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove("toast-enter");
+          el.classList.add("toast-hidden");
+        }, 2200);
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(successMsg);
+        } catch (e) {
+          showToast("Select and copy the text manually.");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function isCentralBank() {
+        return state.instType === "Central Bank / Monetary Authority";
+      }
+
+      function computeMetrics() {
+        const proxies = [state.loi, state.crd, state.vwr, state.tau];
+        const redCount = proxies.filter(v => v >= 70).length;
+        const amberCount = proxies.filter(v => v >= 40 && v < 70).length;
+        const bbsComposite = Math.round(proxies.reduce((a, b) => a + b, 0) / 4);
+        // ACFE 7.65x override-weighted robustness check (0.35 LOI, 0.25 CRD, 0.20 V_WR, 0.20 tau_IS)
+        const bbsWeighted = Math.round(0.35 * state.loi + 0.25 * state.crd + 0.20 * state.vwr + 0.20 * state.tau);
+        const eehBreached = redCount >= 2;
+
+        const scjScore = Math.round((state.scjFound + state.scjFit + state.scjCons) / 3);
+        const p2Gap = state.headline - scjScore;
+        const p2Trap = state.headline >= 70 && scjScore < 50;
+        const minScj = Math.min(state.scjFound, state.scjFit, state.scjCons);
+        const reopenMandate = eehBreached || scjScore < 50 || minScj < 35;
+
+        const cbMode = isCentralBank();
+        const cet1Val = cbMode ? null : (Number(state.cet1) || 0);
+        const statutoryBenign = cbMode ? true : (cet1Val >= 10.5);
+        const capitalIllusion = statutoryBenign && (eehBreached || bbsComposite >= 60);
+
+        return {
+          redCount, amberCount, bbsComposite, bbsWeighted, eehBreached,
+          scjScore, p2Gap, p2Trap, minScj, reopenMandate,
+          cbMode, cet1Val, statutoryBenign, capitalIllusion
+        };
+      }
+
+      function syncInputsFromState() {
+        document.getElementById("inst-name").value = state.instName;
+        document.getElementById("inst-type").value = state.instType;
+        document.getElementById("inst-period").value = state.period;
+
+        const cbMode = isCentralBank();
+        const cet1Inp = document.getElementById("inst-cet1");
+        const cbNote = document.getElementById("cb-anchor-note");
+        const cet1Lbl = document.getElementById("cet1-label");
+        if (cbMode) {
+          cet1Inp.classList.add("hidden");
+          cbNote.classList.remove("hidden");
+          cet1Lbl.textContent = "Statutory Capital Anchor";
+        } else {
+          cet1Inp.classList.remove("hidden");
+          cbNote.classList.add("hidden");
+          cet1Lbl.textContent = "Statutory CET1 Ratio (%)";
+          cet1Inp.value = state.cet1 !== null ? state.cet1 : 12.5;
+        }
+
+        document.getElementById("slider-loi").value = state.loi;
+        document.getElementById("slider-crd").value = state.crd;
+        document.getElementById("slider-vwr").value = state.vwr;
+        document.getElementById("slider-tau").value = state.tau;
+
+        document.getElementById("slider-scj-found").value = state.scjFound;
+        document.getElementById("slider-scj-fit").value = state.scjFit;
+        document.getElementById("slider-scj-cons").value = state.scjCons;
+        document.getElementById("slider-headline").value = state.headline;
+      }
+
+      function renderCharts() {
+        const bbsCtx = document.getElementById("bbsRadarChart");
+        if (bbsCtx && typeof Chart !== "undefined") {
+          const dataArr = [state.loi, state.crd, state.vwr, state.tau];
+          if (!bbsChart) {
+            bbsChart = new Chart(bbsCtx, {
+              type: "radar",
+              data: {
+                labels: ["LOI (Override)", "CRD (Divergence)", "V_WR / RPI", "τ_IS (Silence)"],
+                datasets: [
+                  {
+                    label: "Current Institution",
+                    data: dataArr,
+                    backgroundColor: "rgba(30, 58, 138, 0.20)",
+                    borderColor: "#1e3a8a",
+                    borderWidth: 2.5,
+                    pointBackgroundColor: "#1e3a8a",
+                    pointRadius: 4
+                  },
+                  {
+                    label: "Red-Zone Threshold (70)",
+                    data: [70, 70, 70, 70],
+                    backgroundColor: "rgba(225, 29, 72, 0.04)",
+                    borderColor: "#e11d48",
+                    borderDash: [5, 5],
+                    borderWidth: 1.5,
+                    pointRadius: 0
+                  },
+                  {
+                    label: "Healthy Peer Baseline (25)",
+                    data: [25, 25, 25, 25],
+                    backgroundColor: "rgba(16, 185, 129, 0.05)",
+                    borderColor: "#10b981",
+                    borderDash: [3, 3],
+                    borderWidth: 1.5,
+                    pointRadius: 0
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                  r: {
+                    min: 0, max: 100,
+                    ticks: { stepSize: 20, backdropColor: "transparent", font: { size: 10 } },
+                    pointLabels: { font: { size: 11, weight: "600" }, color: "#334155" }
+                  }
+                },
+                plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } }
+              }
+            });
+          } else {
+            bbsChart.data.datasets[0].data = dataArr;
+            bbsChart.update();
+          }
+        }
+
+        const scjCtx = document.getElementById("scjBarChart");
+        if (scjCtx && typeof Chart !== "undefined") {
+          const barData = [state.scjFound, state.scjFit, state.scjCons, state.headline];
+          if (!scjChart) {
+            scjChart = new Chart(scjCtx, {
+              type: "bar",
+              data: {
+                labels: ["Foundational", "Current Fit", "Consequences", "Headline Perf."],
+                datasets: [{ label: "Score (0–100)", data: barData, backgroundColor: ["#1e3a8a", "#2563eb", "#0284c7", "#f59e0b"], borderRadius: 6 }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { min: 0, max: 100, ticks: { stepSize: 20 } }, x: { grid: { display: false } } },
+                plugins: { legend: { display: false } }
+              }
+            });
+          } else {
+            scjChart.data.datasets[0].data = barData;
+            scjChart.update();
+          }
+        }
+      }
+
+      function renderEvidence() {
+        const listEl = document.getElementById("evidence-list");
+        document.getElementById("count-t1").textContent = "Tier 1: " + state.evidence.filter(e => e.tier === 1).length;
+        document.getElementById("count-t2").textContent = "Tier 2: " + state.evidence.filter(e => e.tier === 2).length;
+        document.getElementById("count-t3").textContent = "Tier 3: " + state.evidence.filter(e => e.tier === 3).length;
+
+        const filtered = state.evFilter === "all" ? state.evidence : state.evidence.filter(e => String(e.tier) === state.evFilter);
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">No claims logged in this tier yet.</div>';
+          return;
+        }
+        const tierMeta = {
+          1: { label: "Tier 1 — Documented", cls: "bg-emerald-100 text-emerald-800 border-emerald-200" },
+          2: { label: "Tier 2 — Probable", cls: "bg-blue-100 text-blue-800 border-blue-200" },
+          3: { label: "Tier 3 — Unknown", cls: "bg-amber-100 text-amber-800 border-amber-200" }
+        };
+        listEl.innerHTML = filtered.map(item => {
+          const meta = tierMeta[item.tier];
+          const safeText = item.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          return (
+            '<div class="flex items-start justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">' +
+              '<div class="space-y-1">' +
+                '<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold ' + meta.cls + '">' + meta.label + '</span>' +
+                '<p class="text-xs sm:text-sm text-slate-800 leading-relaxed">' + safeText + '</p>' +
+              '</div>' +
+              '<button type="button" data-del-ev="' + item.id + '" class="no-print text-xs font-semibold text-slate-400 hover:text-rose-600 px-2 py-1 rounded">Remove</button>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderDossier(m) {
+        const clauseLabels = {
+          bound: "Active & Board-Bound (Pre-Committed Exit Triggers Enforced)",
+          informal: "Informal / Discretionary (Vulnerable to SCJ Rationalization)",
+          missing: "Missing (High Risk of Abrupt Crisis Exit)"
+        };
+        const anchorText = m.cbMode ? "N/A (Central Bank — Policy Credibility & Balance-Sheet Anchor)" : (m.cet1Val.toFixed(2) + "% CET1");
+
+        document.getElementById("dossier-summary").innerHTML =
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">' +
+            '<div><span class="text-slate-500">Institution:</span> <strong class="text-slate-900">' + state.instName.replace(/</g, "&lt;") + '</strong></div>' +
+            '<div><span class="text-slate-500">Category:</span> <strong class="text-slate-900">' + state.instType + '</strong></div>' +
+            '<div><span class="text-slate-500">Assessment Period:</span> <strong class="text-slate-900">' + state.period.replace(/</g, "&lt;") + '</strong></div>' +
+            '<div><span class="text-slate-500">Statutory Anchor:</span> <strong class="text-slate-900">' + anchorText + '</strong></div>' +
+          '</div>' +
+          '<div class="p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-xs">' +
+            '<div class="font-bold text-slate-900">1. Behavioral Balance Sheet (BBS) &amp; Weight Robustness</div>' +
+            '<div>LOI: <strong>' + state.loi + '</strong> | CRD: <strong>' + state.crd + '</strong> | V<sub>WR</sub>/RPI: <strong>' + state.vwr + '</strong> | &tau;<sub>IS</sub>: <strong>' + state.tau + '</strong></div>' +
+            '<div>Equal-Weighted Composite: <strong>' + m.bbsComposite + '/100</strong> &bull; Override-Weighted (ACFE-Calibrated): <strong>' + m.bbsWeighted + '/100</strong> &bull; Red Proxies: <strong>' + m.redCount + '/4</strong></div>' +
+          '</div>' +
+          '<div class="p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-xs">' +
+            '<div class="font-bold text-slate-900">2. Strategic Continuation Justifiability (SCJ)</div>' +
+            '<div>Foundational: <strong>' + state.scjFound + '</strong> | Fit: <strong>' + state.scjFit + '</strong> | Consequences: <strong>' + state.scjCons + '</strong> | SCJ Score: <strong>' + m.scjScore + '/100</strong></div>' +
+            '<div>Headline Performance: <strong>' + state.headline + '/100</strong> &bull; Proposition P2 Gap: <strong>' + (m.p2Gap >= 0 ? '+' : '') + m.p2Gap + '</strong> &bull; Anti-SCJ Clause: <strong>' + clauseLabels[state.clause] + '</strong></div>' +
+          '</div>' +
+          '<div class="p-3.5 rounded-xl border ' + (m.reopenMandate ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900') + ' text-xs leading-relaxed space-y-1.5">' +
+            '<div class="font-bold">3. SREP / Board Remediation Protocol (0–30 / 30–90 Days)</div>' +
+            (m.reopenMandate
+              ? '<div><strong>Days 0–30 (Immediate Containment):</strong> Freeze undocumented risk-limit overrides; convene extraordinary Board Risk Committee / SREP review; log all dissenting CRO/audit opinions verbatim.</div>' +
+                '<div><strong>Days 30–90 (Structural Correction):</strong> Execute interest-rate/liquidity hedging or policy-exit playbook; codify binding quantitative Anti-SCJ discontinuation triggers; verify independent CRO reporting line.</div>'
+              : '<div><strong>Routine Cadence:</strong> Maintain quarterly BBS proxy logging, protected CRO escalation lines, active board-bound Anti-SCJ exit clauses, and annual multi-agency crisis war-game rehearsals.</div>') +
+          '</div>';
+      }
+
+      function renderAll() {
+        const m = computeMetrics();
+
+        [["loi", "val-loi", "badge-loi"], ["crd", "val-crd", "badge-crd"], ["vwr", "val-vwr", "badge-vwr"], ["tau", "val-tau", "badge-tau"]].forEach(([key, valId, badgeId]) => {
+          const v = state[key];
+          const z = getZone(v);
+          document.getElementById(valId).textContent = v;
+          const b = document.getElementById(badgeId);
+          b.textContent = z.label;
+          b.className = "px-2 py-0.5 rounded-full text-[11px] font-semibold " + z.bg + " " + z.text;
+        });
+
+        document.getElementById("kpi-bbs-score").textContent = m.bbsComposite;
+        document.getElementById("kpi-bbs-wtd").textContent = "(Override-Wtd: " + m.bbsWeighted + ")";
+        const compZ = getZone(m.bbsComposite);
+        const kpiZoneEl = document.getElementById("kpi-bbs-zone");
+        kpiZoneEl.textContent = compZ.label + " Zone";
+        kpiZoneEl.className = "mt-2 inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold " + compZ.bg + " " + compZ.text;
+
+        const redEl = document.getElementById("kpi-red-count");
+        redEl.textContent = m.redCount;
+        redEl.className = "text-3xl font-extrabold " + (m.redCount >= 2 ? "text-rose-700" : m.redCount === 1 ? "text-amber-600" : "text-emerald-700");
+
+        const illVal = document.getElementById("kpi-illusion-val");
+        const illSub = document.getElementById("kpi-illusion-sub");
+        if (m.cbMode) {
+          illVal.textContent = m.eehBreached ? "CREDIBILITY TRAP" : "POLICY ALIGNED";
+          illVal.className = "mt-1 text-lg font-extrabold " + (m.eehBreached ? "text-amber-700" : "text-emerald-700");
+          illSub.textContent = m.eehBreached ? "Central bank policy consensus masks governance & exit risk" : "Policy anchor aligned with healthy governance";
+        } else if (m.capitalIllusion) {
+          illVal.textContent = "HIGH BLIND SPOT";
+          illVal.className = "mt-1 text-lg font-extrabold text-amber-700";
+          illSub.textContent = "CET1 " + m.cet1Val.toFixed(1) + "% appears green while BBS signals distress";
+        } else if (m.eehBreached) {
+          illVal.textContent = "DUAL BREACH";
+          illVal.className = "mt-1 text-lg font-extrabold text-rose-700";
+          illSub.textContent = "Both statutory capital and behavioural proxies breached";
+        } else {
+          illVal.textContent = "ALIGNED / LOW";
+          illVal.className = "mt-1 text-lg font-extrabold text-emerald-700";
+          illSub.textContent = "CET1 " + m.cet1Val.toFixed(1) + "% consistent with healthy governance";
+        }
+
+        const eehBox = document.getElementById("eeh-alert-box");
+        const eehIcon = document.getElementById("eeh-icon");
+        const eehTitle = document.getElementById("eeh-title");
+        const eehDesc = document.getElementById("eeh-desc");
+        if (m.eehBreached) {
+          eehBox.className = "rounded-2xl border p-4 bg-rose-50 border-rose-200";
+          eehIcon.className = "w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center font-bold text-sm shrink-0";
+          eehIcon.textContent = "!";
+          eehTitle.className = "text-sm font-bold text-rose-900";
+          eehTitle.textContent = "Epistemic Event Horizon (EEH) Breached";
+          eehDesc.className = "text-xs text-rose-800 mt-1 leading-relaxed";
+          eehDesc.textContent = m.redCount + " of 4 proxies are in the Red Zone (>=70). Under the Karami (2026a) 50-bank empirical model (2SLS beta = 0.847, p < 0.001), this signals severe pre-enforcement governance deterioration. Immediate Pillar 2 / Board escalation is warranted.";
+        } else if (m.redCount === 1 || m.amberCount >= 2) {
+          eehBox.className = "rounded-2xl border p-4 bg-amber-50 border-amber-200";
+          eehIcon.className = "w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0";
+          eehIcon.textContent = "~";
+          eehTitle.className = "text-sm font-bold text-amber-900";
+          eehTitle.textContent = "Elevated Watch — Approaching EEH";
+          eehDesc.className = "text-xs text-amber-900 mt-1 leading-relaxed";
+          eehDesc.textContent = "Governance friction is building (" + m.redCount + " Red, " + m.amberCount + " Amber). Conduct targeted internal-audit validation and log all risk-limit exceptions before a second proxy crosses 70.";
+        } else {
+          eehBox.className = "rounded-2xl border p-4 bg-emerald-50 border-emerald-200";
+          eehIcon.className = "w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0";
+          eehIcon.textContent = "✓";
+          eehTitle.className = "text-sm font-bold text-emerald-900";
+          eehTitle.textContent = "Within Safe Behavioural Envelope";
+          eehDesc.className = "text-xs text-emerald-800 mt-1 leading-relaxed";
+          eehDesc.textContent = "Zero Epistemic Event Horizon triggers active (0% false-positive rate in matched FDIC survivor sample). Maintain quarterly proxy tracking and protected CRO escalation channels.";
+        }
+
+        const gDot = document.getElementById("global-status-dot");
+        const gText = document.getElementById("global-status-text");
+        if (m.eehBreached) {
+          gDot.className = "w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0";
+          gText.className = "text-sm font-bold text-rose-300";
+          gText.textContent = "EEH Breached — Reopen Decision";
+        } else if (m.reopenMandate) {
+          gDot.className = "w-3.5 h-3.5 rounded-full bg-amber-400 shrink-0";
+          gText.className = "text-sm font-bold text-amber-300";
+          gText.textContent = "SCJ Decay — Review Strategy";
+        } else {
+          gDot.className = "w-3.5 h-3.5 rounded-full bg-emerald-400 shrink-0";
+          gText.className = "text-sm font-bold text-emerald-300";
+          gText.textContent = "Green Zone — Governance Sound";
+        }
+
+        document.getElementById("val-scj-found").textContent = state.scjFound;
+        document.getElementById("val-scj-fit").textContent = state.scjFit;
+        document.getElementById("val-scj-cons").textContent = state.scjCons;
+        document.getElementById("val-headline").textContent = state.headline;
+
+        const scjCompEl = document.getElementById("scj-composite-val");
+        scjCompEl.textContent = m.scjScore;
+        scjCompEl.className = "text-2xl font-extrabold " + (m.scjScore < 50 ? "text-rose-700" : m.scjScore < 70 ? "text-amber-600" : "text-emerald-700");
+
+        document.querySelectorAll(".clause-btn").forEach(btn => {
+          const c = btn.getAttribute("data-clause");
+          if (c === state.clause) {
+            if (c === "bound") btn.className = "clause-btn px-3 py-2 rounded-lg text-xs font-semibold border border-emerald-400 bg-emerald-50 text-emerald-800";
+            else if (c === "informal") btn.className = "clause-btn px-3 py-2 rounded-lg text-xs font-semibold border border-amber-400 bg-amber-50 text-amber-800";
+            else btn.className = "clause-btn px-3 py-2 rounded-lg text-xs font-semibold border border-rose-400 bg-rose-50 text-rose-800";
+          } else {
+            btn.className = "clause-btn px-3 py-2 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50";
+          }
+        });
+
+        const scjBox = document.getElementById("scj-mandate-box");
+        const scjTitle = document.getElementById("scj-mandate-title");
+        const scjDesc = document.getElementById("scj-mandate-desc");
+        if (m.p2Trap) {
+          scjBox.className = "rounded-2xl border p-4 bg-rose-50 border-rose-200 space-y-2";
+          scjTitle.className = "text-sm font-bold text-rose-900";
+          scjTitle.textContent = "Proposition P2 Trap Detected — Mandatory Decision Reopening";
+          scjDesc.className = "text-xs text-rose-800 leading-relaxed";
+          scjDesc.textContent = "Headline performance (" + state.headline + ") exceeds Strategic Continuation Justifiability (" + m.scjScore + ") by +" + m.p2Gap + " points. Strong past performance is masking collapsing assumptions. Trigger formal board-level strategy reopening immediately.";
+        } else if (m.scjScore < 50 || m.minScj < 35) {
+          scjBox.className = "rounded-2xl border p-4 bg-amber-50 border-amber-200 space-y-2";
+          scjTitle.className = "text-sm font-bold text-amber-900";
+          scjTitle.textContent = "SCJ Erosion — Activate Discontinuation Protocol";
+          scjDesc.className = "text-xs text-amber-900 leading-relaxed";
+          scjDesc.textContent = "SCJ Composite (" + m.scjScore + ") or an individual validity dimension (" + m.minScj + ") has fallen below continuation thresholds. Execute pre-committed exit or restructuring guardrails.";
+        } else {
+          scjBox.className = "rounded-2xl border p-4 bg-emerald-50 border-emerald-200 space-y-2";
+          scjTitle.className = "text-sm font-bold text-emerald-900";
+          scjTitle.textContent = "Continuation Justifiable";
+          scjDesc.className = "text-xs text-emerald-800 leading-relaxed";
+          scjDesc.textContent = "Foundational validity, current regime fit, and consequence acceptability support continuing the strategy under periodic SCJ review.";
+        }
+
+        renderEvidence();
+        renderDossier(m);
+        renderCharts();
+      }
+
+      // Deterministic Raw Rubric Toggle & Apply
+      document.getElementById("btn-toggle-rubric").addEventListener("click", () => {
+        const panel = document.getElementById("rubric-panel");
+        const hidden = panel.classList.toggle("hidden");
+        document.getElementById("btn-toggle-rubric").textContent = hidden ? "Open Observable Calculator" : "Hide Observable Calculator";
+      });
+
+      document.getElementById("btn-apply-rubric").addEventListener("click", () => {
+        const ov = Number(document.getElementById("raw-overrides").value) || 0;
+        const un = Number(document.getElementById("raw-unlogged").value) || 0;
+        const ao = Number(document.getElementById("raw-audit-open").value) || 0;
+        const ig = Number(document.getElementById("raw-ifrs-gap").value) || 0;
+        const cv = Number(document.getElementById("raw-cro-vac").value) || 0;
+        const tp = Number(document.getElementById("raw-tips").value) || 0;
+        const ld = Number(document.getElementById("raw-lag-days").value) || 0;
+        const df = Number(document.getElementById("raw-deferrals").value) || 0;
+
+        state.loi = Math.min(100, Math.round(ov * 10 + un * 12));
+        state.crd = Math.min(100, Math.round(ao * 5 + ig * 11));
+        state.vwr = Math.min(100, Math.round(cv * 10 + tp * 10));
+        state.tau = Math.min(100, Math.round((ld / 180) * 70 + df * 10));
+        syncInputsFromState();
+        renderAll();
+        showToast("Deterministic proxy scores computed & applied");
+      });
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          state.activeTab = target;
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          ["bbs", "scj", "evidence", "dossier"].forEach(t => {
+            document.getElementById("panel-" + t).classList.toggle("hidden", t !== target);
+          });
+          setTimeout(() => {
+            if (bbsChart) bbsChart.resize();
+            if (scjChart) scjChart.resize();
+          }, 50);
+        });
+      });
+
+      // Presets
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-preset");
+          if (!PRESETS[key]) return;
+          const prevTab = state.activeTab;
+          state = JSON.parse(JSON.stringify(PRESETS[key]));
+          state.activeTab = prevTab;
+          state.evFilter = "all";
+          state.nextEvId = 10;
+          document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          syncInputsFromState();
+          renderAll();
+          showToast("Loaded calibration preset: " + btn.textContent.trim());
+        });
+      });
+
+      // Metadata inputs
+      document.getElementById("inst-name").addEventListener("input", e => { state.instName = e.target.value; renderAll(); });
+      document.getElementById("inst-type").addEventListener("change", e => {
+        state.instType = e.target.value;
+        if (isCentralBank()) state.cet1 = null;
+        else if (state.cet1 === null) state.cet1 = 12.5;
+        syncInputsFromState();
+        renderAll();
+      });
+      document.getElementById("inst-cet1").addEventListener("input", e => { state.cet1 = parseFloat(e.target.value) || 0; renderAll(); });
+      document.getElementById("inst-period").addEventListener("input", e => { state.period = e.target.value; renderAll(); });
+
+      // Sliders
+      [["slider-loi", "loi"], ["slider-crd", "crd"], ["slider-vwr", "vwr"], ["slider-tau", "tau"],
+       ["slider-scj-found", "scjFound"], ["slider-scj-fit", "scjFit"], ["slider-scj-cons", "scjCons"], ["slider-headline", "headline"]
+      ].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener("input", e => {
+          state[key] = parseInt(e.target.value, 10) || 0;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll(".clause-btn").forEach(btn => {
+        btn.addEventListener("click", () => { state.clause = btn.getAttribute("data-clause"); renderAll(); });
+      });
+
+      document.getElementById("evidence-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const inp = document.getElementById("evidence-input");
+        const tier = parseInt(document.getElementById("evidence-tier").value, 10);
+        const text = inp.value.trim();
+        if (!text) return;
+        state.evidence.push({ id: state.nextEvId++, tier, text });
+        inp.value = "";
+        renderEvidence();
+        showToast("Claim added to Tier " + tier);
+      });
+
+      document.querySelectorAll(".ev-filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.evFilter = btn.getAttribute("data-ev-filter");
+          document.querySelectorAll(".ev-filter-btn").forEach(b => {
+            const active = b === btn;
+            b.className = "ev-filter-btn px-3 py-1 rounded-full text-xs font-semibold " + (active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200");
+          });
+          renderEvidence();
+        });
+      });
+
+      document.getElementById("evidence-list").addEventListener("click", e => {
+        const delBtn = e.target.closest("[data-del-ev]");
+        if (!delBtn) return;
+        const id = parseInt(delBtn.getAttribute("data-del-ev"), 10);
+        state.evidence = state.evidence.filter(item => item.id !== id);
+        renderEvidence();
+        showToast("Claim removed");
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const m = computeMetrics();
+        const payload = {
+          toolkit: "Open Behavioral Balance Sheet (BBS) & SCJ Supervisory Diagnostic Toolkit v1.1.0",
+          authors: ["Ali Karami, Ph.D.", "Soroush Heydarpour", "Fatemeh Mosaddegh"],
+          orcid: "https://orcid.org/0009-0009-7251-4194",
+          license: "CC-BY-4.0",
+          generated_at: new Date().toISOString(),
+          institution: { name: state.instName, type: state.instType, cet1_pct: m.cet1Val, period: state.period },
+          bbs_proxies: { LOI: state.loi, CRD: state.crd, V_WR_RPI: state.vwr, tau_IS: state.tau, composite_equal: m.bbsComposite, composite_override_weighted: m.bbsWeighted, red_count: m.redCount, eeh_breached: m.eehBreached },
+          scj_assessment: { foundational_validity: state.scjFound, current_fit: state.scjFit, continuation_consequences: state.scjCons, scj_composite: m.scjScore, headline_performance: state.headline, proposition_p2_gap: m.p2Gap, anti_scj_clause: state.clause, reopen_mandate: m.reopenMandate },
+          three_tier_evidence: state.evidence
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "BBS_SCJ_Supervisory_Dossier_v1.1_" + state.period.replace(/\s+/g, "_") + ".json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Supervisory Dossier JSON exported");
+      });
+
+      document.getElementById("btn-print").addEventListener("click", () => { window.print(); });
+
+      document.getElementById("btn-copy-apa").addEventListener("click", () => {
+        copyText(document.getElementById("apa-citation-text").textContent.trim(), "APA citation copied");
+      });
+
+      document.getElementById("btn-copy-bibtex").addEventListener("click", () => {
+        const bib = `@software{karami2026bbs_scj_toolkit_v11,
+  author       = {Karami, Ali and Heydarpour, Soroush and Mosaddegh, Fatemeh},
+  title        = {{Open Behavioral Balance Sheet (BBS) and Strategic Continuation Justifiability (SCJ) Supervisory Diagnostic Toolkit}},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {1.1.0},
+  note         = {Companion Digital Toolkit to Integrated Risk Governance in Banking and Central Banking; ORCID: 0009-0009-7251-4194}
+}`;
+        copyText(bib, "BibTeX citation copied");
+      });
+
+      syncInputsFromState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
