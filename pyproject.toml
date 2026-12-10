@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bbs-scj"
+version = "2.0.0"
+description = "Open Behavioral Balance Sheet (BBS) and Strategic Continuation Justifiability (SCJ) Supervisory Diagnostic Engine"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [
+  { name = "Ali Karami", email = "ali.karami.phd@gmail.com" },
+  { name = "Soroush Heydarpour" },
+  { name = "Fatemeh Mosaddegh" }
+]
+keywords = [
+  "banking-supervision",
+  "behavioral-balance-sheet",
+  "financial-stability",
+  "pillar-2-srep",
+  "risk-governance",
+  "central-banking",
+  "nbfi",
+  "ai-governance"
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial",
+  "Topic :: Scientific/Engineering",
+  "Typing :: Typed"
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+bbs-scj = "bbs_scj.cli:main"
+
+[project.urls]
+Homepage = "https://doi.org/10.5281/zenodo.25021020"
+Archive = "https://doi.org/10.5281/zenodo.25021021"
+ORCID = "https://orcid.org/0009-0009-7251-4194"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+bbs_scj = ["py.typed", "data/*.csv", "data/*.json"]

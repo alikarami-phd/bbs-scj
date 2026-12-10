@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: "bbs-scj: Open Behavioral Balance Sheet (BBS) and Strategic Continuation Justifiability (SCJ) Supervisory Diagnostic Engine & Global 12-Case Benchmark Dataset"
+message: "If you use this software or the Global Behavioral Failure Dataset (GBFD v2.0) in research, teaching, or supervisory assessments, please cite it as below."
+type: software
+version: "2.0.0"
+date-released: "2026-12-10"
+license: MIT
+doi: 10.5281/zenodo.25021020
+authors:
+  - family-names: Karami
+    given-names: Ali
+    orcid: "https://orcid.org/0009-0009-7251-4194"
+    affiliation: "Risk Management Department, Central Bank of Iran"
+    email: "ali.karami.phd@gmail.com"
+  - family-names: Heydarpour
+    given-names: Soroush
+    affiliation: "Risk Management Department, Central Bank of Iran"
+  - family-names: Mosaddegh
+    given-names: Fatemeh
+    affiliation: "Risk Management Department, Central Bank of Iran"
+keywords:
+  - Behavioral Balance Sheet
+  - Strategic Continuation Justifiability
+  - Banking Supervision
+  - Pillar 2 SREP
+  - Financial Stability
+  - Risk Governance
+  - NBFI
