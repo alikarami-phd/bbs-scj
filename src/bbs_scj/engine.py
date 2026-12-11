@@ -1,4 +1,4 @@
-"""Core zero-dependency scoring engine for BBS & SCJ supervisory diagnostics (v2.1.0).
+"""Core zero-dependency scoring engine for BBS & SCJ supervisory diagnostics (v2.1.1).
 
 Scale Convention Warning (Interoperability with `bbs-observatory`)
 ------------------------------------------------------------------
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 from dataclasses import asdict, dataclass
+from decimal import Decimal, ROUND_HALF_UP
 from importlib import resources
 import io
 import json
@@ -75,6 +76,14 @@ class DiagnosticResult:
 
     def to_json(self, indent: int = 2) -> str:
         return json.dumps(self.to_dict(), indent=indent)
+
+
+def _round2_half_up(value: float) -> float:
+    """Deterministic 2-decimal ROUND_HALF_UP matching the canonical JS implementation."""
+    # Pre-round to 8 decimal places to eliminate IEEE-754 binary representation noise
+    # (e.g. 179.98 / 4 = 44.99499999999999744 -> "44.99500000" -> 45.00).
+    d = Decimal(f"{value:.8f}").quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return float(d)
 
 
 def _validate_finite(value: Any, field_name: str) -> float:
@@ -228,10 +237,8 @@ def evaluate_institution_typed(
         "v_wr": _clamp(v_wr, "v_wr"),
         "tau_is": _clamp(tau_is, "tau_is"),
     }
-    bbs_composite = round(sum(proxies.values()) / 4.0, 2)
-    override_weighted_bbs = round(
-        sum(proxies[k] * OVERRIDE_SENSITIVITY_WEIGHTS[k] for k in proxies), 2
-    )
+    bbs_composite = _round2_half_up(sum(proxies.values()) / 4.0)
+    override_weighted_bbs = _round2_half_up(sum(proxies[k] * OVERRIDE_SENSITIVITY_WEIGHTS[k] for k in proxies))
     acfe_weighted_bbs = override_weighted_bbs
     red_proxies = [k for k, v in proxies.items() if v >= red_thresh]
     red_count = len(red_proxies)
@@ -239,7 +246,7 @@ def evaluate_institution_typed(
 
     scj_val = _clamp(scj_score, "scj_score")
     headline_val = _clamp(headline_score, "headline_score")
-    p2_gap = round(headline_val - scj_val, 2)
+    p2_gap = _round2_half_up(headline_val - scj_val)
     p2_trap = p2_gap >= SCJ_TRAP_GAP_THRESHOLD
 
     if eeh_breached:

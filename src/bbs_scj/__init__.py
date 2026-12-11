@@ -22,7 +22,7 @@ from .engine import (
     score_csv_panel,
 )
 
-__version__ = "2.1.0"
+__version__ = "2.1.1"
 __all__ = [
     "ACFE_OVERRIDE_MULTIPLIER",
     "OVERRIDE_SENSITIVITY_WEIGHTS",
