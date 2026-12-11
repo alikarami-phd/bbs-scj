@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BBS-SCJ Supervisory Diagnostic Toolkit v2.1.0 (100% Offline)</title>
+<style>
+  :root {
+    --navy: #14365D; --slate: #334155; --muted: #64748B; --bg: #F8FAFC;
+    --card: #FFFFFF; --border: #CBD5E1; --red: #B91C1C; --red-bg: #FEF2F2;
+    --amber: #B45309; --amber-bg: #FFFBEB; --green: #047857; --green-bg: #ECFDF5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px; background: var(--bg); color: #0F172A;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .container { max-width: 1080px; margin: 0 auto; }
+  header {
+    background: var(--navy); color: #fff; padding: 20px 24px; border-radius: 10px;
+    margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.3rem; }
+  header p { margin: 4px 0 0; font-size: 0.88rem; opacity: 0.9; }
+  .badge {
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+    padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px;
+  }
+  .card h2 { margin: 0 0 14px; font-size: 1.05rem; color: var(--navy); border-bottom: 1px solid #E2E8F0; padding-bottom: 8px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; color: var(--slate); margin-bottom: 4px; }
+  .field input[type="number"], .field input[type="text"], .field select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem;
+  }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .presets button {
+    background: #EFF6FF; color: var(--navy); border: 1px solid #BFDBFE; border-radius: 6px;
+    padding: 6px 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .presets button:hover { background: #DBEAFE; }
+  .verdict-box { padding: 14px 16px; border-radius: 8px; font-weight: 700; margin-bottom: 14px; border-left: 5px solid; }
+  .tier-RED_EEH_BREACHED { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+  .tier-AMBER_ELEVATED { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); }
+  .tier-GREEN_ALIGNED { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; }
+  .kpi .lbl { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi .val { font-size: 1.25rem; font-weight: 700; color: var(--navy); margin-top: 2px; }
+  .note { font-size: 0.8rem; color: var(--muted); background: #F1F5F9; padding: 10px 12px; border-radius: 6px; margin-top: 12px; }
+  svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>BBS-SCJ Supervisory Diagnostic Toolkit (v2.1.0)</h1>
+      <p>Zero-CDN, 100% Air-Gapped Offline Interface &mdash; Canonical Rule Parity with Python <code>bbs_scj.engine</code></p>
+    </div>
+    <div class="badge">v2.1.0 &bull; Python&ndash;HTML Parity Verified</div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Institution Inputs (0&ndash;100 Scale)</h2>
+      <div class="presets">
+        <button type="button" onclick="loadPreset('svb')">SVB (2023 Audit)</button>
+        <button type="button" onclick="loadPreset('referee')">Parity Check (100/0/0/0)</button>
+        <button type="button" onclick="loadPreset('healthy')">Healthy SREP Control</button>
+      </div>
+      <div class="field"><label>Institution Name</label><input id="name" type="text" value="Silicon Valley Bank (2023)" oninput="render()"></div>
+      <div class="field"><label>Entity Type</label>
+        <select id="entity_type" onchange="render()">
+          <option value="commercial_bank">Commercial Bank</option>
+          <option value="central_bank">Central Bank</option>
+          <option value="nbfi">NBFI</option>
+          <option value="ai_governance">AI Governance</option>
+        </select>
+      </div>
+      <div class="field"><label><span>LOI &mdash; Limit Override Index (0&ndash;100)</span><span id="v_loi">82</span></label><input id="loi" type="number" min="0" max="100" step="0.1" value="82" oninput="render()"></div>
+      <div class="field"><label><span>CRD &mdash; ALCO Remediation Delay (0&ndash;100)</span><span id="v_crd">88</span></label><input id="crd" type="number" min="0" max="100" step="0.1" value="88" oninput="render()"></div>
+      <div class="field"><label><span>V_WR &mdash; Unresolved Warning Ratio (0&ndash;100)</span><span id="v_vwr">79</span></label><input id="v_wr" type="number" min="0" max="100" step="0.1" value="79" oninput="render()"></div>
+      <div class="field"><label><span>tau_IS &mdash; Board Signal Latency (0&ndash;100)</span><span id="v_tau">85</span></label><input id="tau_is" type="number" min="0" max="100" step="0.1" value="85" oninput="render()"></div>
+      <div class="field"><label><span>Headline Apparent Performance (0&ndash;100)</span><span id="v_head">90</span></label><input id="headline_score" type="number" min="0" max="100" step="0.1" value="90" oninput="render()"></div>
+      <div class="field"><label><span>SCJ Strength Score (0&ndash;100; higher = stronger justification)</span><span id="v_scj">24</span></label><input id="scj_score" type="number" min="0" max="100" step="0.1" value="24" oninput="render()"></div>
+      <div class="note">
+        <strong>Scale Convention:</strong> Here <code>scj_score</code> (0&ndash;100) measures <em>positive continuation justification strength</em> (higher = stronger). Do not paste <code>bbs_scj_score</code> from <code>bbs-observatory</code> (which measures composite governance weakness, higher = weaker) directly into this field.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Deterministic Diagnostic Output</h2>
+      <div id="verdict_box" class="verdict-box"></div>
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">Equal-Weighted BBS</div><div class="val" id="out_bbs">--</div></div>
+        <div class="kpi"><div class="lbl">Override-Sensitivity BBS (40/22/20/18)</div><div class="val" id="out_ovr">--</div></div>
+        <div class="kpi"><div class="lbl">P2 Gap (Headline &minus; SCJ)</div><div class="val" id="out_gap">--</div></div>
+        <div class="kpi"><div class="lbl">P2 Trap (Gap &ge; 20)</div><div class="val" id="out_trap">--</div></div>
+        <div class="kpi"><div class="lbl">Red Proxies (&ge; 70)</div><div class="val" id="out_red">--</div></div>
+        <div class="kpi"><div class="lbl">EEH Breached (&ge; 2 Red)</div><div class="val" id="out_eeh">--</div></div>
+      </div>
+      <svg id="chart" viewBox="0 0 460 190" role="img" aria-label="BBS Proxy Bar Chart"></svg>
+      <div class="note">
+        <strong>Canonical Rules (v2.1.0):</strong> EEH Breach if &ge; 2 proxies &ge; 70. P2 Trap if <code>headline_score - scj_score &ge; 20</code>. Override-Sensitivity Weights: LOI 40%, CRD 22%, V_WR 20%, tau_IS 18% (sensitivity profile motivated qualitatively by ACFE 2024 median loss disparity, not econometric calibration).
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="bbs-scj-core-logic">
+const RED_ZONE_THRESHOLD = 70.0;
+const AMBER_ZONE_THRESHOLD = 45.0;
+const EEH_BREACH_MIN_PROXIES = 2;
+const SCJ_TRAP_GAP_THRESHOLD = 20.0;
+const OVERRIDE_SENSITIVITY_WEIGHTS = { loi: 0.40, crd: 0.22, v_wr: 0.20, tau_is: 0.18 };
+
+function round2(x) {
+  return Math.round((x + Number.EPSILON) * 100) / 100;
+}
+
+function clamp0100(x, fieldName) {
+  if (typeof x === "boolean" || typeof x !== "number" || !Number.isFinite(x)) {
+    throw new Error("'" + fieldName + "' must be a finite number.");
+  }
+  return Math.max(0.0, Math.min(100.0, x));
+}
+
+function evaluateInstitution(input) {
+  const redThresh = input.red_zone_threshold !== undefined ? clamp0100(input.red_zone_threshold, "red_zone_threshold") : RED_ZONE_THRESHOLD;
+  const proxies = {
+    loi: clamp0100(input.loi, "loi"),
+    crd: clamp0100(input.crd, "crd"),
+    v_wr: clamp0100(input.v_wr, "v_wr"),
+    tau_is: clamp0100(input.tau_is, "tau_is")
+  };
+  const bbs_composite = round2((proxies.loi + proxies.crd + proxies.v_wr + proxies.tau_is) / 4.0);
+  const override_weighted_bbs = round2(
+    proxies.loi * OVERRIDE_SENSITIVITY_WEIGHTS.loi +
+    proxies.crd * OVERRIDE_SENSITIVITY_WEIGHTS.crd +
+    proxies.v_wr * OVERRIDE_SENSITIVITY_WEIGHTS.v_wr +
+    proxies.tau_is * OVERRIDE_SENSITIVITY_WEIGHTS.tau_is
+  );
+  const red_proxies = Object.keys(proxies).filter(k => proxies[k] >= redThresh);
+  const red_proxy_count = red_proxies.length;
+  const eeh_breached = red_proxy_count >= EEH_BREACH_MIN_PROXIES;
+
+  const scj_score = clamp0100(input.scj_score, "scj_score");
+  const headline_score = clamp0100(input.headline_score, "headline_score");
+  const p2_gap = round2(headline_score - scj_score);
+  const p2_trap = p2_gap >= SCJ_TRAP_GAP_THRESHOLD;
+
+  let supervisory_tier, verdict;
+  if (eeh_breached) {
+    supervisory_tier = "RED_EEH_BREACHED";
+    verdict = p2_trap
+      ? "EEH BREACHED | P2 Trap (+" + Math.round(p2_gap) + "): Mandatory Reopening / Exit Review"
+      : "EEH BREACHED | Immediate Pillar 2 Governance Intervention";
+  } else if (bbs_composite >= AMBER_ZONE_THRESHOLD || p2_trap) {
+    supervisory_tier = "AMBER_ELEVATED";
+    verdict = "AMBER WATCH | Targeted 30-Day ALCO & Governance Review";
+  } else {
+    supervisory_tier = "GREEN_ALIGNED";
+    verdict = "GREEN ZONE | Aligned Governance; Standard Monitoring";
+  }
+
+  return {
+    name: String(input.name || "Institution").trim(),
+    proxies,
+    bbs_composite,
+    override_weighted_bbs,
+    acfe_weighted_bbs: override_weighted_bbs,
+    red_proxy_count,
+    red_proxies,
+    eeh_breached,
+    scj_score,
+    headline_score,
+    p2_gap,
+    p2_trap,
+    supervisory_tier,
+    verdict
+  };
+}
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { evaluateInstitution, OVERRIDE_SENSITIVITY_WEIGHTS };
+}
+</script>
+<script>
+const PRESETS = {
+  svb: { name: "Silicon Valley Bank (2023)", loi: 82, crd: 88, v_wr: 79, tau_is: 85, headline_score: 90, scj_score: 24 },
+  referee: { name: "Parity Vector (100/0/0/0)", loi: 100, crd: 0, v_wr: 0, tau_is: 0, headline_score: 80, scj_score: 60 },
+  healthy: { name: "Healthy SREP Control", loi: 18, crd: 22, v_wr: 15, tau_is: 20, headline_score: 82, scj_score: 78 }
+};
+function loadPreset(key) {
+  const p = PRESETS[key];
+  Object.keys(p).forEach(k => { const el = document.getElementById(k); if (el) el.value = p[k]; });
+  render();
+}
+function render() {
+  const input = {
+    name: document.getElementById("name").value,
+    loi: parseFloat(document.getElementById("loi").value) || 0,
+    crd: parseFloat(document.getElementById("crd").value) || 0,
+    v_wr: parseFloat(document.getElementById("v_wr").value) || 0,
+    tau_is: parseFloat(document.getElementById("tau_is").value) || 0,
+    headline_score: parseFloat(document.getElementById("headline_score").value) || 0,
+    scj_score: parseFloat(document.getElementById("scj_score").value) || 0
+  };
+  document.getElementById("v_loi").textContent = input.loi;
+  document.getElementById("v_crd").textContent = input.crd;
+  document.getElementById("v_vwr").textContent = input.v_wr;
+  document.getElementById("v_tau").textContent = input.tau_is;
+  document.getElementById("v_head").textContent = input.headline_score;
+  document.getElementById("v_scj").textContent = input.scj_score;
+
+  const res = evaluateInstitution(input);
+  const vb = document.getElementById("verdict_box");
+  vb.className = "verdict-box tier-" + res.supervisory_tier;
+  vb.textContent = res.verdict;
+
+  document.getElementById("out_bbs").textContent = res.bbs_composite.toFixed(2);
+  document.getElementById("out_ovr").textContent = res.override_weighted_bbs.toFixed(2);
+  document.getElementById("out_gap").textContent = (res.p2_gap >= 0 ? "+" : "") + res.p2_gap.toFixed(2);
+  document.getElementById("out_trap").textContent = res.p2_trap ? "ACTIVE" : "INACTIVE";
+  document.getElementById("out_red").textContent = res.red_proxy_count + " / 4";
+  document.getElementById("out_eeh").textContent = res.eeh_breached ? "YES" : "NO";
+
+  // Pure inline SVG bar chart (zero external charting library)
+  const bars = [
+    ["LOI", res.proxies.loi], ["CRD", res.proxies.crd],
+    ["V_WR", res.proxies.v_wr], ["tau_IS", res.proxies.tau_is]
+  ];
+  const thresholdX = 90 + (70 / 100) * 330;
+  let svg = '<rect x="0" y="0" width="460" height="190" fill="#F8FAFC" rx="8"/>';
+  svg += '<line x1="' + thresholdX + '" y1="15" x2="' + thresholdX + '" y2="165" stroke="#B91C1C" stroke-dasharray="4,3" stroke-width="1.5"/>';
+  svg += '<text x="' + (thresholdX + 4) + '" y="24" font-size="10" fill="#B91C1C" font-weight="600">Red = 70</text>';
+  bars.forEach((b, i) => {
+    const y = 36 + i * 33;
+    const w = (b[1] / 100) * 330;
+    const fill = b[1] >= 70 ? "#B91C1C" : (b[1] >= 45 ? "#D97706" : "#047857");
+    svg += '<text x="14" y="' + (y + 15) + '" font-size="12" fill="#1E293B" font-weight="600">' + b[0] + '</text>';
+    svg += '<rect x="90" y="' + y + '" width="330" height="20" fill="#E2E8F0" rx="4"/>';
+    svg += '<rect x="90" y="' + y + '" width="' + w.toFixed(1) + '" height="20" fill="' + fill + '" rx="4"/>';
+    svg += '<text x="' + Math.min(426, 95 + w) + '" y="' + (y + 14) + '" font-size="11" fill="#0F172A" font-weight="700">' + b[1].toFixed(1) + '</text>';
+  });
+  document.getElementById("chart").innerHTML = svg;
+}
+render();
+</script>
+</body>
+</html>
