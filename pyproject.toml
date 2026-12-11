@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bbs-scj"
-version = "2.1.0"
+version = "2.1.1"
 description = "Open Behavioral Balance Sheet (BBS) and Strategic Continuation Justifiability (SCJ) Supervisory Diagnostic Engine"
 readme = "README.md"
 license = { text = "MIT" }

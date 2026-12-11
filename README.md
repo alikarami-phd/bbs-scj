@@ -1,4 +1,4 @@
-# `bbs-scj` (Version 2.1.0)
+# `bbs-scj` (Version 2.1.1)
 
 **Open Behavioral Balance Sheet (BBS) & Strategic Continuation Justifiability (SCJ) Supervisory Diagnostic Engine, Agentic AI Tooling Adapter, and Global 12-Case Behavioral Failure Dataset (GBFD v2.0)**
 
