@@ -1,4 +1,4 @@
-"""Reproducible end-to-end SVB (2023) audit script: observables -> proxies -> verdict."""
+"""Unified reproducible SVB (GBFD-01, 2023) audit script matching GBFD CSV & HTML preset."""
 
 from bbs_scj.engine import compute_proxies_from_observables, evaluate_institution
 
@@ -11,13 +11,13 @@ def main() -> None:
         signal_latency_days=76.5,
     )
     result = evaluate_institution(
-        name="Silicon Valley Bank (2023)",
+        name="Silicon Valley Bank (SVB, 2023)",
         loi=proxies["loi"],
         crd=proxies["crd"],
         v_wr=proxies["v_wr"],
         tau_is=proxies["tau_is"],
-        scj_score=24.0,
-        headline_score=90.0,
+        scj_score=30.0,
+        headline_score=86.0,
         entity_type="commercial_bank",
         cet1_pct=12.05,
     )
