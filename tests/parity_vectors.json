@@ -1,0 +1,107 @@
+[
+  {
+    "id": "referee_exact_p2_and_override_case",
+    "description": "Exact referee test vector (100,0,0,0; headline=80, scj=60) proving 100% Python/HTML parity.",
+    "input": {
+      "name": "Referee Parity Bank",
+      "loi": 100,
+      "crd": 0,
+      "v_wr": 0,
+      "tau_is": 0,
+      "scj_score": 60,
+      "headline_score": 80
+    },
+    "expected": {
+      "bbs_composite": 25.0,
+      "override_weighted_bbs": 40.0,
+      "p2_gap": 20.0,
+      "p2_trap": true,
+      "eeh_breached": false,
+      "supervisory_tier": "AMBER_ELEVATED"
+    }
+  },
+  {
+    "id": "svb_2023_worked_audit",
+    "description": "Silicon Valley Bank (2023) end-to-end audit scores.",
+    "input": {
+      "name": "Silicon Valley Bank",
+      "loi": 82,
+      "crd": 88,
+      "v_wr": 79,
+      "tau_is": 85,
+      "scj_score": 24,
+      "headline_score": 90
+    },
+    "expected": {
+      "bbs_composite": 83.5,
+      "override_weighted_bbs": 83.26,
+      "p2_gap": 66.0,
+      "p2_trap": true,
+      "eeh_breached": true,
+      "supervisory_tier": "RED_EEH_BREACHED"
+    }
+  },
+  {
+    "id": "healthy_control_bank",
+    "description": "Healthy Pillar 2 SREP control peer.",
+    "input": {
+      "name": "Healthy Control",
+      "loi": 18,
+      "crd": 22,
+      "v_wr": 15,
+      "tau_is": 20,
+      "scj_score": 78,
+      "headline_score": 82
+    },
+    "expected": {
+      "bbs_composite": 18.75,
+      "override_weighted_bbs": 18.64,
+      "p2_gap": 4.0,
+      "p2_trap": false,
+      "eeh_breached": false,
+      "supervisory_tier": "GREEN_ALIGNED"
+    }
+  },
+  {
+    "id": "p2_boundary_just_below_20",
+    "description": "Boundary just below P2 gap threshold (19.99 < 20).",
+    "input": {
+      "name": "Boundary Bank",
+      "loi": 40,
+      "crd": 30,
+      "v_wr": 20,
+      "tau_is": 10,
+      "scj_score": 60.01,
+      "headline_score": 80.0
+    },
+    "expected": {
+      "bbs_composite": 25.0,
+      "override_weighted_bbs": 28.4,
+      "p2_gap": 19.99,
+      "p2_trap": false,
+      "eeh_breached": false,
+      "supervisory_tier": "GREEN_ALIGNED"
+    }
+  },
+  {
+    "id": "red_threshold_exact_70_two_proxies",
+    "description": "Exact boundary where 2 proxies equal 70.0 triggers EEH breach.",
+    "input": {
+      "name": "Exact Red Boundary",
+      "loi": 70,
+      "crd": 70,
+      "v_wr": 10,
+      "tau_is": 10,
+      "scj_score": 75,
+      "headline_score": 80
+    },
+    "expected": {
+      "bbs_composite": 40.0,
+      "override_weighted_bbs": 47.2,
+      "p2_gap": 5.0,
+      "p2_trap": false,
+      "eeh_breached": true,
+      "supervisory_tier": "RED_EEH_BREACHED"
+    }
+  }
+]
