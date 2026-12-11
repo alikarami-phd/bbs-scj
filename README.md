@@ -1,4 +1,4 @@
-# `bbs-scj` (Version 2.0.0)
+# `bbs-scj` (Version 2.1.0)
 
 **Open Behavioral Balance Sheet (BBS) & Strategic Continuation Justifiability (SCJ) Supervisory Diagnostic Engine, Agentic AI Tooling Adapter, and Global 12-Case Behavioral Failure Dataset (GBFD v2.0)**
 
@@ -72,3 +72,12 @@ pytest -v
 ```
 
 *Disclaimer: Developed in an independent academic and research capacity; views expressed do not necessarily represent the official position of the Central Bank of Iran.*
+
+## Scale Convention Warning (`bbs-scj` vs. `bbs-observatory`)
+- In **`bbs-scj`**, `scj_score` (0-100) measures **positive continuation-justification strength** (higher = stronger governance justification).
+- In **`bbs-observatory`**, `bbs_scj_score` (0-100) measures **composite governance weakness** (higher = weaker governance, combining 4 BBS dimensions [0-60] + 8-state SCJ deficit [0-40]).
+- Never feed `bbs_scj_score` directly into `scj_score`.
+
+## End-to-End Worked Example & Python-HTML Parity
+- See `examples/svb_end_to_end_audit.md` and `examples/svb_end_to_end_audit.py` for a complete document-to-verdict trace for Silicon Valley Bank (2023).
+- Run `pytest` to verify both Python unit tests and bit-for-bit parity against the 100% air-gapped HTML interface (`app/BBS_SCJ_Supervisory_Diagnostic_Toolkit_v2.1.html`).
