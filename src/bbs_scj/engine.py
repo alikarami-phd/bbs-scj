@@ -1,4 +1,14 @@
-"""Core zero-dependency scoring engine for BBS & SCJ supervisory diagnostics (v2.0.0)."""
+"""Core zero-dependency scoring engine for BBS & SCJ supervisory diagnostics (v2.1.0).
+
+Scale Convention Warning (Interoperability with `bbs-observatory`)
+------------------------------------------------------------------
+- In `bbs-scj`, `scj_score` (0-100) is a **positive strength score**: HIGHER values mean
+  stronger Strategic Continuation Justifiability (better governance justification).
+- In `bbs-observatory`, `bbs_scj_score` (0-100) is a **composite governance-weakness score**:
+  HIGHER values mean WEAKER governance, combining all 4 BBS dimensions (0-60) plus the
+  8-state SCJ deficit (0-40).
+Do NOT pass `bbs_scj_score` from `bbs-observatory` directly into `scj_score` here.
+"""
 
 from __future__ import annotations
 
@@ -24,13 +34,17 @@ VALID_ENTITY_TYPES: Tuple[str, ...] = (
     "ai_governance",
 )
 
-# Normalized ACFE-calibrated weights giving higher sensitivity to executive override (LOI)
-ACFE_WEIGHTS: Dict[str, float] = {
+# Executive-override sensitivity weights giving higher weight to Limit Override Index (LOI).
+# Motivated qualitatively by the ACFE (2024) 7.65x owner/executive vs. employee median loss ratio
+# ($459k / $60k); this is a sensitivity profile, not an econometric calibration.
+OVERRIDE_SENSITIVITY_WEIGHTS: Dict[str, float] = {
     "loi": 0.40,
     "crd": 0.22,
     "v_wr": 0.20,
     "tau_is": 0.18,
 }
+# Backward-compatible alias retained for v2.0 callers
+ACFE_WEIGHTS: Dict[str, float] = OVERRIDE_SENSITIVITY_WEIGHTS
 
 
 @dataclass(frozen=True)
@@ -42,6 +56,7 @@ class DiagnosticResult:
     statutory_anchor: str
     proxies: Dict[str, float]
     bbs_composite: float
+    override_weighted_bbs: float
     acfe_weighted_bbs: float
     acfe_override_multiplier: float
     red_proxy_count: int
@@ -214,9 +229,10 @@ def evaluate_institution_typed(
         "tau_is": _clamp(tau_is, "tau_is"),
     }
     bbs_composite = round(sum(proxies.values()) / 4.0, 2)
-    acfe_weighted_bbs = round(
-        sum(proxies[k] * ACFE_WEIGHTS[k] for k in proxies), 2
+    override_weighted_bbs = round(
+        sum(proxies[k] * OVERRIDE_SENSITIVITY_WEIGHTS[k] for k in proxies), 2
     )
+    acfe_weighted_bbs = override_weighted_bbs
     red_proxies = [k for k, v in proxies.items() if v >= red_thresh]
     red_count = len(red_proxies)
     eeh_breached = red_count >= EEH_BREACH_MIN_PROXIES
@@ -246,6 +262,7 @@ def evaluate_institution_typed(
         statutory_anchor=_format_statutory_anchor(etype, cet1_pct),
         proxies=proxies,
         bbs_composite=bbs_composite,
+        override_weighted_bbs=override_weighted_bbs,
         acfe_weighted_bbs=acfe_weighted_bbs,
         acfe_override_multiplier=ACFE_OVERRIDE_MULTIPLIER,
         red_proxy_count=red_count,

@@ -7,6 +7,7 @@ from .ai_tools import (
 )
 from .engine import (
     ACFE_OVERRIDE_MULTIPLIER,
+    OVERRIDE_SENSITIVITY_WEIGHTS,
     AMBER_ZONE_THRESHOLD,
     EEH_BREACH_MIN_PROXIES,
     RED_ZONE_THRESHOLD,
@@ -21,9 +22,10 @@ from .engine import (
     score_csv_panel,
 )
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 __all__ = [
     "ACFE_OVERRIDE_MULTIPLIER",
+    "OVERRIDE_SENSITIVITY_WEIGHTS",
     "AMBER_ZONE_THRESHOLD",
     "EEH_BREACH_MIN_PROXIES",
     "RED_ZONE_THRESHOLD",
